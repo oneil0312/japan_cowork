@@ -113,67 +113,13 @@ export const initialTripData: TripPlan = {
       id: 'day-2',
       date: '1/3',
       week: 'SUN',
-      title: '神社、在地美食與藝術文化',
-      desc: '從莊嚴的神社開始，走進青森的在地市場，再以美術館與繩文遺跡認識這座城市。',
-      stamp: '青森冬旅 · DAY 2',
-      mapRegions: ['aomo'],
-      stops: [
-        {
-          id: 'stop-2-1',
-          time: '09:00',
-          location: '廣田神社',
-          notes: '靜謐的神社，感受冬日的莊嚴氛圍。',
-          category: 'spot'
-        },
-        {
-          id: 'stop-2-2',
-          time: '10:30',
-          location: '金生稻荷神社',
-          notes: '紅色鳥居與雪景；出發前再確認名稱與位置。',
-          category: 'spot'
-        },
-        {
-          id: 'stop-2-3',
-          time: '12:00',
-          location: '古川市場（午餐）',
-          notes: '品嚐在地海鮮與自選海鮮丼（のっけ丼）。',
-          category: 'food'
-        },
-        {
-          id: 'stop-2-4',
-          time: '13:30',
-          location: '三內丸山遺跡',
-          notes: '認識日本重要的繩文文化遺跡；冬季多在 17:00 前後閉館，請提早入場並確認時間。',
-          category: 'spot'
-        },
-        {
-          id: 'stop-2-5',
-          time: '15:15',
-          location: '青森縣立美術館',
-          notes: '與三內丸山相鄰，欣賞奈良美智「青森犬」等現代藝術作品；請確認休館日。',
-          category: 'spot'
-        },
-        {
-          id: 'stop-2-6',
-          time: '16:45',
-          location: 'A-Factory（蘋果派）',
-          notes: '青森蘋果主題設施，傍晚吃現烤蘋果派、試飲蘋果酒、採買伴手禮。',
-          category: 'shopping',
-          isMustVisit: true
-        }
-      ]
-    },
-    {
-      id: 'day-3',
-      date: '1/4',
-      week: 'MON',
       title: '鳥居與雪原之間',
       desc: '離開市區，走訪遼闊的神社景觀與津輕地區的橋梁風景，保留彈性以應對冬季路況。',
-      stamp: '青森冬旅 · DAY 3',
+      stamp: '青森冬旅 · DAY 2',
       mapRegions: ['aomo', 'tsug'],
       stops: [
         {
-          id: 'stop-3-1',
+          id: 'stop-2-1',
           time: '上午',
           location: '高山稻荷神社',
           notes: '以千本鳥居聞名，冬季紅白雪景壯觀，請留意積雪與步道防滑。',
@@ -181,7 +127,7 @@ export const initialTripData: TripPlan = {
           isMustVisit: true
         },
         {
-          id: 'stop-3-2',
+          id: 'stop-2-2',
           time: '下午',
           location: '鶴之舞橋',
           notes: '欣賞全日本最長木造三連太鼓橋、湖面與岩木山雪景；確認冬季交通及步道開放。',
@@ -189,11 +135,65 @@ export const initialTripData: TripPlan = {
           isMustVisit: true
         },
         {
-          id: 'stop-3-3',
+          id: 'stop-2-3',
           time: '傍晚',
           location: '返回住宿',
           notes: '依天候提早返程，避免山區夜間駕駛。',
           category: 'transport'
+        }
+      ]
+    },
+    {
+      id: 'day-3',
+      date: '1/4',
+      week: 'MON',
+      title: '神社、在地美食與藝術文化',
+      desc: '從莊嚴的神社開始，走進青森的在地市場，再以美術館與繩文遺跡認識這座城市。',
+      stamp: '青森冬旅 · DAY 3',
+      mapRegions: ['aomo'],
+      stops: [
+        {
+          id: 'stop-3-1',
+          time: '09:00',
+          location: '廣田神社',
+          notes: '靜謐的神社，感受冬日的莊嚴氛圍。',
+          category: 'spot'
+        },
+        {
+          id: 'stop-3-2',
+          time: '10:30',
+          location: '金生稻荷神社',
+          notes: '紅色鳥居與雪景；出發前再確認名稱與位置。',
+          category: 'spot'
+        },
+        {
+          id: 'stop-3-3',
+          time: '12:00',
+          location: '古川市場（午餐）',
+          notes: '品嚐在地海鮮與自選海鮮丼（のっけ丼）。',
+          category: 'food'
+        },
+        {
+          id: 'stop-3-4',
+          time: '13:30',
+          location: '三內丸山遺跡',
+          notes: '認識日本重要的繩文文化遺跡；冬季多在 17:00 前後閉館，請提早入場並確認時間。',
+          category: 'spot'
+        },
+        {
+          id: 'stop-3-5',
+          time: '15:15',
+          location: '青森縣立美術館',
+          notes: '與三內丸山相鄰，欣賞奈良美智「青森犬」等現代藝術作品；請確認休館日。',
+          category: 'spot'
+        },
+        {
+          id: 'stop-3-6',
+          time: '16:45',
+          location: 'A-Factory（蘋果派）',
+          notes: '青森蘋果主題設施，傍晚吃現烤蘋果派、試飲蘋果酒、採買伴手禮。',
+          category: 'shopping',
+          isMustVisit: true
         }
       ]
     },
