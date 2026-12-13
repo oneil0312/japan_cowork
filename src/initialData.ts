@@ -26,9 +26,9 @@ export const initialTripData: TripPlan = {
       id: 'f-2',
       type: 'inbound',
       label: '回程 · 1/9 SAT',
-      route: '17:50 起飛 → 桃園 21:10',
-      flightNumber: '起飛機場與還車門市待確認',
-      notes: '起飛前 2.5 小時完成還車並抵達機場'
+      route: '花卷 17:50 → 桃園 21:10',
+      flightNumber: '航班號碼待補',
+      notes: '12:30 於盛岡搭機場巴士，13:08 抵達花卷機場'
     }
   ],
   stays: [
@@ -86,6 +86,13 @@ export const initialTripData: TripPlan = {
       stamp: '青森冬旅 · DAY 1',
       mapRegions: ['hana', 'aomo'],
       stops: [
+        {
+          id: 'stop-1-0',
+          time: '08:00',
+          location: '栗林車站集合',
+          notes: '早上八點準時集合，一起出發前往桃園機場。',
+          category: 'transport'
+        },
         {
           id: 'stop-1-1',
           time: '16:45',
@@ -375,7 +382,7 @@ export const initialTripData: TripPlan = {
       date: '1/9',
       week: 'SAT',
       title: '整理旅程，返回台灣',
-      desc: '最後一天以退房、還車與前往機場為主。請再次確認租車還車地點與航班機場。',
+      desc: '最後一天以退房、還車與前往機場為主。中午前在盛岡還車，搭 12:30 機場巴士前往花卷機場。',
       stamp: '青森冬旅 · DAY 8',
       mapRegions: ['mori', 'hana'],
       stops: [
@@ -389,8 +396,15 @@ export const initialTripData: TripPlan = {
         {
           id: 'stop-8-2',
           time: '中午前',
-          location: '前往還車地點',
-          notes: '加滿油並請依最終航班與租車訂單確認還車門市驗收。',
+          location: '盛岡還車',
+          notes: '加滿油，在搭機場巴士前完成還車；還車門市依租車訂單確認。',
+          category: 'transport'
+        },
+        {
+          id: 'stop-8-4',
+          time: '12:30',
+          location: '機場巴士：盛岡 → 花卷機場',
+          notes: '12:30 發車，13:08 抵達花卷空港。請提早到站排隊、確認上車處。',
           category: 'transport'
         },
         {
