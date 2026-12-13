@@ -284,13 +284,6 @@ export const initialTripData: TripPlan = {
         },
         {
           id: 'stop-5-4',
-          time: '下午',
-          location: '地獄沼（待確認）',
-          notes: '依道路開放情形評估；不要進入封閉區域。',
-          category: 'spot'
-        },
-        {
-          id: 'stop-5-5',
           time: '入住',
           location: '奧入瀨溪流飯店',
           notes: '入住並享受旅宿設施、冰瀑露天溫泉與會席料理。',
