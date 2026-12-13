@@ -48,9 +48,9 @@ export const initialTripData: TripPlan = {
     },
     {
       id: 'stay-3',
-      name: '盛岡大都會飯店',
+      name: '里士滿酒店盛岡',
       dates: '1/7 — 1/9（2 晚）',
-      notes: '鄰近盛岡車站，逛街採買交通便利',
+      notes: '1/7 還車後入住，1/9 退房後搭機場巴士',
       symbol: '森'
     }
   ],
@@ -303,7 +303,7 @@ export const initialTripData: TripPlan = {
       date: '1/7',
       week: 'THU',
       title: '奧入瀨溪流，前往盛岡',
-      desc: '用半天感受溪流與十和田湖的冬季風景，再前往盛岡入住。步道積雪時請以安全為優先。',
+      desc: '用半天感受溪流與十和田湖的冬季風景，再開車到盛岡還車、入住。步道積雪時請以安全為優先。',
       stamp: '青森冬旅 · DAY 6',
       mapRegions: ['oir', 'mori'],
       stops: [
@@ -333,8 +333,22 @@ export const initialTripData: TripPlan = {
           id: 'stop-6-4',
           time: '下午',
           location: '開車前往盛岡',
-          notes: '預留冬季行車時間，抵達盛岡後辦理入住。',
+          notes: '預留冬季行車時間。',
           category: 'transport'
+        },
+        {
+          id: 'stop-6-5',
+          time: '傍晚',
+          location: '盛岡還車',
+          notes: '加滿油後還車，還車門市依租車訂單確認。之後在盛岡市區步行或搭公車移動。',
+          category: 'transport'
+        },
+        {
+          id: 'stop-6-6',
+          time: '還車後',
+          location: '入住：里士滿酒店盛岡',
+          notes: '連住 2 晚（1/7—1/9）。',
+          category: 'hotel'
         }
       ]
     },
@@ -382,26 +396,19 @@ export const initialTripData: TripPlan = {
       date: '1/9',
       week: 'SAT',
       title: '整理旅程，返回台灣',
-      desc: '最後一天以退房、還車與前往機場為主。中午前在盛岡還車，搭 12:30 機場巴士前往花卷機場。',
+      desc: '最後一天退房後，搭 12:30 機場巴士前往花卷機場。',
       stamp: '青森冬旅 · DAY 8',
       mapRegions: ['mori', 'hana'],
       stops: [
         {
           id: 'stop-8-1',
           time: '上午',
-          location: '退房：盛岡大都會飯店',
+          location: '退房：里士滿酒店盛岡',
           notes: '確認行李、帳單與遺留物品，於大廳集合。',
           category: 'hotel'
         },
         {
           id: 'stop-8-2',
-          time: '中午前',
-          location: '盛岡還車',
-          notes: '加滿油，在搭機場巴士前完成還車；還車門市依租車訂單確認。',
-          category: 'transport'
-        },
-        {
-          id: 'stop-8-4',
           time: '12:30',
           location: '機場巴士：盛岡 → 花卷機場',
           notes: '12:30 發車，13:08 抵達花卷空港。請提早到站排隊、確認上車處。',
