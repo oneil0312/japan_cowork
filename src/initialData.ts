@@ -18,17 +18,17 @@ export const initialTripData: TripPlan = {
       id: 'f-1',
       type: 'outbound',
       label: '去程 · 1/2 SAT',
-      route: '桃園 12:15 → 花卷 16:45',
-      flightNumber: '航班號碼待補',
+      route: '桃園TPE 12:15 → 花卷HNA 16:45',
+      flightNumber: 'IT258',
       notes: '預計 16:45 抵達花卷機場，出關後至租車櫃台'
     },
     {
       id: 'f-2',
       type: 'inbound',
       label: '回程 · 1/9 SAT',
-      route: '花卷 17:50 → 桃園 21:10',
-      flightNumber: '航班號碼待補',
-      notes: '12:30 於盛岡搭機場巴士，13:08 抵達花卷機場'
+      route: '花卷HNA 17:50 → 桃園TPE 21:10',
+      flightNumber: 'IT259',
+      notes: '15:05 於盛岡 8 號站牌搭機場巴士，15:50 抵達 HNA'
     }
   ],
   stays: [
@@ -87,32 +87,50 @@ export const initialTripData: TripPlan = {
       mapRegions: ['hana', 'aomo'],
       stops: [
         {
-          id: 'stop-1-0',
+          id: 'stop-1-1',
           time: '08:00',
           location: '栗林車站集合',
-          notes: '早上八點準時集合，一起出發前往桃園機場。',
-          category: 'transport'
-        },
-        {
-          id: 'stop-1-1',
-          time: '16:45',
-          location: '抵達花卷機場',
-          notes: '入境、領取行李與租車手續。',
+          notes: '8:00AM 準時集合，車上禁食',
           category: 'transport'
         },
         {
           id: 'stop-1-2',
-          time: '18:00',
-          location: '租車取車',
-          notes: '確認雪胎、保險與 ETC，熟悉車況與防滑功能。',
+          time: '16:45',
+          location: '抵達花卷機場',
+          notes: 'Visit Japan Web（快速通關 QR code）',
           category: 'transport'
         },
         {
           id: 'stop-1-3',
+          time: '18:00',
+          location: '花卷機場1F / Times 租車',
+          notes: '確認雪胎、保險與 ETC',
+          category: 'transport',
+          mapQuery: 'タイムズカー 花巻空港'
+        },
+        {
+          id: 'stop-1-4',
           time: '晚上',
-          location: '前往青森',
-          notes: '花卷到青森約 3 小時以上（冬季更久），建議先吃晚餐、避免夜間趕路，依天候決定是否直接開往青森。',
-          category: 'transport'
+          location: '岩手山服務區（上行）',
+          notes: '車程約 1hr，小憩小食',
+          category: 'transport',
+          mapQuery: '岩手山SA 下り 東北自動車道'
+        },
+        {
+          id: 'stop-1-5',
+          time: '晚上',
+          location: '津輕服務區',
+          notes: '車程約 1.5hr，小憩小食',
+          category: 'transport',
+          mapQuery: '津軽SA 下り 東北自動車道'
+        },
+        {
+          id: 'stop-1-6',
+          time: '晚上',
+          location: '青森里士滿 Hotel',
+          notes: '車程約 1hr；Parking Fee: JPY 1000\nAgoda / Trip.',
+          category: 'hotel',
+          mapQuery: 'リッチモンドホテル青森'
         }
       ]
     },
@@ -120,33 +138,74 @@ export const initialTripData: TripPlan = {
       id: 'day-2',
       date: '1/3',
       week: 'SUN',
-      title: '鳥居與雪原之間',
-      desc: '離開市區，走訪遼闊的神社景觀與津輕地區的橋梁風景，保留彈性以應對冬季路況。',
+      title: '神社、在地美食與藝術文化',
+      desc: '從莊嚴的神社開始，再以繩文遺跡與美術館認識這座城市。前一晚抵達較晚，今天留在青森市區放慢步調。',
       stamp: '青森冬旅 · DAY 2',
-      mapRegions: ['aomo', 'tsug'],
+      mapRegions: ['aomo'],
       stops: [
         {
           id: 'stop-2-1',
-          time: '上午',
-          location: '高山稻荷神社',
-          notes: '以千本鳥居聞名，冬季紅白雪景壯觀，請留意積雪與步道防滑。',
-          category: 'spot',
-          isMustVisit: true
+          time: '09:30',
+          location: '青森早餐',
+          notes: '珈琲舎 / Gruppe / Coffee Marron\n年初營業日請先確認（古川市場 1/1–1/4 休業，改排 1/5）',
+          category: 'food',
+          mapQuery: '青森駅 喫茶店 モーニング'
         },
         {
           id: 'stop-2-2',
-          time: '下午',
-          location: '鶴之舞橋',
-          notes: '欣賞全日本最長木造三連太鼓橋、湖面與岩木山雪景；確認冬季交通及步道開放。',
+          time: '10:30',
+          location: '廣田神社',
+          notes: '靜謐的神社，感受冬日的莊嚴氛圍。',
           category: 'spot',
-          isMustVisit: true
+          mapQuery: '廣田神社 青森市'
         },
         {
           id: 'stop-2-3',
-          time: '傍晚',
-          location: '返回住宿',
-          notes: '依天候提早返程，避免山區夜間駕駛。',
-          category: 'transport'
+          time: '11:00',
+          location: '金生稻荷神社',
+          notes: '紅色鳥居與雪景；出發前再確認名稱與位置。',
+          category: 'spot'
+        },
+        {
+          id: 'stop-2-4',
+          time: '12:00',
+          location: '拉麵（中餐）',
+          notes: '味之札幌大西（週二、週三公休；週日是否營業請先致電 017-723-1036）or 麵屋落合（11-14）',
+          category: 'food',
+          mapQuery: '味の札幌 大西 青森'
+        },
+        {
+          id: 'stop-2-5',
+          time: '13:30',
+          location: '三內丸山遺跡',
+          notes: '認識日本重要的繩文文化遺跡；17:00 閉館，最後入場 16:30。',
+          category: 'spot',
+          mapQuery: '三内丸山遺跡'
+        },
+        {
+          id: 'stop-2-6',
+          time: '15:00',
+          location: '青森縣立美術館',
+          notes: '與三內丸山相鄰，欣賞奈良美智「青森犬」等現代藝術作品；17:00 閉館，最後入館 16:30。',
+          category: 'spot',
+          mapQuery: '青森県立美術館'
+        },
+        {
+          id: 'stop-2-7',
+          time: '16:45',
+          location: 'A-Factory（蘋果派）',
+          notes: '18:00 休息 / 伴手禮',
+          category: 'shopping',
+          isMustVisit: true,
+          mapQuery: 'A-FACTORY 青森'
+        },
+        {
+          id: 'stop-2-8',
+          time: '19:00',
+          location: '晚餐',
+          notes: '',
+          category: 'food',
+          mapQuery: '青森駅 居酒屋'
         }
       ]
     },
@@ -154,53 +213,52 @@ export const initialTripData: TripPlan = {
       id: 'day-3',
       date: '1/4',
       week: 'MON',
-      title: '神社、在地美食與藝術文化',
-      desc: '從莊嚴的神社開始，走進青森的在地市場，再以美術館與繩文遺跡認識這座城市。',
+      title: '鳥居與雪原之間',
+      desc: '離開市區，走訪遼闊的神社景觀與津輕地區的橋梁風景，保留彈性以應對冬季路況。',
       stamp: '青森冬旅 · DAY 3',
-      mapRegions: ['aomo'],
+      mapRegions: ['aomo', 'tsug'],
       stops: [
         {
           id: 'stop-3-1',
-          time: '09:00',
-          location: '廣田神社',
-          notes: '靜謐的神社，感受冬日的莊嚴氛圍。',
-          category: 'spot'
+          time: '10:30',
+          location: '青森早餐',
+          notes: '珈琲舎 / Gruppe / Coffee Marron',
+          category: 'food',
+          mapQuery: '青森駅 喫茶店 モーニング'
         },
         {
           id: 'stop-3-2',
-          time: '10:30',
-          location: '金生稻荷神社',
-          notes: '紅色鳥居與雪景；出發前再確認名稱與位置。',
-          category: 'spot'
+          time: '上午',
+          location: '高山稻荷神社',
+          notes: '以千本鳥居聞名，冬季紅白雪景壯觀，請留意積雪與步道防滑。',
+          category: 'spot',
+          isMustVisit: true,
+          mapQuery: '高山稲荷神社 つがる市'
         },
         {
           id: 'stop-3-3',
           time: '12:00',
-          location: '古川市場（午餐）',
-          notes: '品嚐在地海鮮與自選海鮮丼（のっけ丼）。',
-          category: 'food'
+          location: '五所川原午餐',
+          notes: '',
+          category: 'food',
+          mapQuery: '五所川原 ランチ'
         },
         {
           id: 'stop-3-4',
-          time: '13:30',
-          location: '三內丸山遺跡',
-          notes: '認識日本重要的繩文文化遺跡；冬季多在 17:00 前後閉館，請提早入場並確認時間。',
-          category: 'spot'
+          time: '下午',
+          location: '鶴之舞橋',
+          notes: '全日本最長木造三連太鼓橋，湖面與岩木山雪景。2026 年 4 月改修完工，冬季也可通行。',
+          category: 'spot',
+          isMustVisit: true,
+          mapQuery: '鶴の舞橋'
         },
         {
           id: 'stop-3-5',
-          time: '15:15',
-          location: '青森縣立美術館',
-          notes: '與三內丸山相鄰，欣賞奈良美智「青森犬」等現代藝術作品；請確認休館日。',
-          category: 'spot'
-        },
-        {
-          id: 'stop-3-6',
-          time: '16:45',
-          location: 'A-Factory（蘋果派）',
-          notes: '青森蘋果主題設施，傍晚吃現烤蘋果派、試飲蘋果酒、採買伴手禮。',
-          category: 'shopping',
-          isMustVisit: true
+          time: '傍晚',
+          location: '青森晚餐',
+          notes: '',
+          category: 'food',
+          mapQuery: '青森駅 居酒屋'
         }
       ]
     },
@@ -208,46 +266,101 @@ export const initialTripData: TripPlan = {
       id: 'day-4',
       date: '1/5',
       week: 'TUE',
-      title: '弘前歷史散策與白神山地',
-      desc: '以津輕地區的自然與歷史為主題；白神山地部分區域冬季可能無法進入，請依官方資訊調整。',
+      title: '弘前歷史散策與蘋果派巡禮',
+      desc: '早上先吃古川市場海鮮丼，再到弘前看城跡與洋館、吃蘋果派。留意各店打烊時間。',
       stamp: '青森冬旅 · DAY 4',
       mapRegions: ['aomo', 'hiro'],
       stops: [
         {
           id: 'stop-4-1',
-          time: '上午',
-          location: '白神山地周邊',
-          notes: '冬季道路與步道限制多，距青森市區車程也長；建議擇一觀景點，或與弘前分開兩天。',
-          category: 'spot'
+          time: '07:30',
+          location: '古川市場（早餐）',
+          notes: 'のっけ丼 1/5 恢復營業，7:00 開始。自選海鮮丼，約 08:30 出發前往弘前。',
+          category: 'food',
+          mapQuery: '青森魚菜センター のっけ丼'
         },
         {
           id: 'stop-4-2',
-          time: '中午',
-          location: '弘前城周邊',
-          notes: '依開放狀況散步，欣賞天守閣冬日景色與追手門外濠雪景。',
+          time: '上午',
+          location: '弘前城',
+          notes: '停車：藤田記念庭園無料駐車場',
           category: 'spot',
-          isMustVisit: true
+          isMustVisit: true,
+          mapQuery: '弘前城'
         },
         {
           id: 'stop-4-3',
-          time: '下午',
-          location: '五重塔／青森銀行紀念館',
-          notes: '安排歷史建築與街區巡遊。',
-          category: 'spot'
+          time: '12:00',
+          location: '弘前中餐',
+          notes: '',
+          category: 'food',
+          mapQuery: '弘前 ランチ'
         },
         {
           id: 'stop-4-4',
-          time: '午後茶',
+          time: '下午',
           location: '大正浪漫喫茶室',
-          notes: '享用知名店家蘋果派與香醇咖啡；營業時間請事先確認。',
-          category: 'food'
+          notes: '9:30–16:30（最後點餐 16:00）\n冬季營業日請先致電 0172-37-5690 確認',
+          category: 'food',
+          mapQuery: '大正浪漫喫茶室 弘前'
         },
         {
           id: 'stop-4-5',
+          time: '下午',
+          location: 'Hanamaru（備案）',
+          notes: '咖啡廳（10:30–18:00）',
+          category: 'food',
+          mapQuery: 'Hanamaru カフェ 弘前'
+        },
+        {
+          id: 'stop-4-6',
+          time: '下午',
+          location: '五重塔／青森銀行紀念館（外觀）',
+          notes: '青森銀行紀念館週二休館，只看外觀。',
+          category: 'spot',
+          mapQuery: '最勝院 五重塔 弘前'
+        },
+        {
+          id: 'stop-4-7',
           time: '傍晚',
-          location: 'Boulangerie Four',
-          notes: '如有時間，可順路造訪在地推薦麵包店採買早餐或點心。',
-          category: 'food'
+          location: 'Boulangerie Four（必去）',
+          notes: '蘋果派巡禮（7:30–18:00）',
+          category: 'food',
+          isMustVisit: true,
+          mapQuery: 'ブーランジェリー・フー 弘前'
+        },
+        {
+          id: 'stop-4-8',
+          time: '傍晚',
+          location: 'PÂTISSERIE LE CHOCOLAT（必去）',
+          notes: '蘋果派巡禮（9:00–18:30）\n蘋果派請先預約 0172-37-6761；週三公休',
+          category: 'food',
+          isMustVisit: true,
+          mapQuery: 'パティスリー ル・ショコラ 弘前'
+        },
+        {
+          id: 'stop-4-9',
+          time: '晚上',
+          location: '弘前晚餐',
+          notes: '黒毛和牛と銀シャリ 肉の匠 / 創作郷土料理の店 菊富士 本店 / 三忠食堂 本店',
+          category: 'food',
+          mapQuery: '菊富士 本店 弘前'
+        },
+        {
+          id: 'stop-4-10',
+          time: '晚上',
+          location: '麵包 ポポロ（可省略）',
+          notes: '蘋果派巡禮（10:00–18:30）',
+          category: 'food',
+          mapQuery: 'ポポロ パン 弘前'
+        },
+        {
+          id: 'stop-4-11',
+          time: '晚上',
+          location: 'Patisserie Yamazaki（可省略）',
+          notes: '蘋果派巡禮（10:00–20:00）',
+          category: 'food',
+          mapQuery: 'パティスリー ヤマザキ 弘前'
         }
       ]
     },
@@ -256,38 +369,50 @@ export const initialTripData: TripPlan = {
       date: '1/6',
       week: 'WED',
       title: '樹冰、雪橋與溫泉旅宿',
-      desc: '早上退房後前往八甲田一帶。纜車與山區道路受天候影響大；八甲田往十和田的國道 103 號（酸ヶ湯～谷地）冬季封閉，下山後需繞行，車程遠比夏季導航長，下午景點請視情況縮減。',
+      desc: '早點退房前往八甲田，保留白天下山的時間。國道 103 號（酸ヶ湯～谷地）冬季封閉，需改走縣道 40 號；該路冬季 18:00–7:30 夜間封閉，也可能因風雪臨時管制。出發前請查路況與纜車營運。',
       stamp: '青森冬旅 · DAY 5',
       mapRegions: ['aomo', 'hak', 'oir'],
       stops: [
         {
           id: 'stop-5-1',
-          time: '早上',
-          location: '退房：里士滿酒店青森',
-          notes: '整理行李後出發，裝備保暖手套與帽子。',
-          category: 'hotel'
+          time: '07:30',
+          location: '青森早餐（吃飽一點）',
+          notes: '',
+          category: 'food',
+          mapQuery: '青森駅 モーニング'
         },
         {
           id: 'stop-5-2',
-          time: '上午',
-          location: '八甲田樹冰／纜車',
-          notes: '視纜車營運、風勢與能見度決定是否前往；山頂極冷約零下10度以下。',
-          category: 'spot',
-          isMustVisit: true
+          time: '08:15',
+          location: '退房：里士滿酒店青森',
+          notes: '最晚 11:00 退房',
+          category: 'hotel',
+          mapQuery: 'リッチモンドホテル青森'
         },
         {
           id: 'stop-5-3',
-          time: '中午',
-          location: '城倉大橋',
-          notes: '冬季至少有夜間通行管制，部分國道 394 路段冬季封閉；請查縣府公告，僅白天順路停留。',
-          category: 'spot'
+          time: '09:30',
+          location: '八甲田樹冰（視道路情況）',
+          notes: '車程約 1hr；約 12:30 前下山\n冬季纜車 9:00–15:40，強風可能停駛',
+          category: 'spot',
+          isMustVisit: true,
+          mapQuery: '八甲田ロープウェー 山麓駅'
         },
         {
           id: 'stop-5-4',
-          time: '入住',
-          location: '奧入瀨溪流飯店',
-          notes: '入住並享受旅宿設施、冰瀑露天溫泉與會席料理。',
-          category: 'hotel'
+          time: '15:00',
+          location: '入住：奧入瀨溪流飯店',
+          notes: '走縣道 40 號繞行，白天通過；遇管制請改道並預留時間',
+          category: 'hotel',
+          mapQuery: '奥入瀬渓流ホテル'
+        },
+        {
+          id: 'stop-5-5',
+          time: '晚上',
+          location: '奧入瀨蘋果廚房 Buffet',
+          notes: '',
+          category: 'food',
+          mapQuery: '奥入瀬渓流ホテル'
         }
       ]
     },
@@ -302,46 +427,75 @@ export const initialTripData: TripPlan = {
       stops: [
         {
           id: 'stop-6-1',
-          time: '上午',
-          location: '退房：奧入瀨溪流飯店',
-          notes: '確認行李與退房時間。',
-          category: 'hotel'
+          time: '09:00',
+          location: '飯店早餐',
+          notes: '',
+          category: 'food',
+          mapQuery: '奥入瀬渓流ホテル'
         },
         {
           id: 'stop-6-2',
+          time: '10:00',
+          location: '退房：奧入瀨溪流飯店',
+          notes: '最晚 12:00 退房',
+          category: 'hotel',
+          mapQuery: '奥入瀬渓流ホテル'
+        },
+        {
+          id: 'stop-6-3',
           time: '上午',
           location: '奧入瀨溪流',
           notes: '挑選可安全抵達的銚子大瀑布等路段散步、欣賞冰瀑水柱拍照。',
           category: 'spot',
-          isMustVisit: true
-        },
-        {
-          id: 'stop-6-3',
-          time: '中午',
-          location: '十和田湖',
-          notes: '視天候與道路情況在休屋周邊停留與散步。',
-          category: 'spot'
+          isMustVisit: true,
+          mapQuery: '銚子大滝 奥入瀬'
         },
         {
           id: 'stop-6-4',
-          time: '下午',
-          location: '開車前往盛岡',
-          notes: '預留冬季行車時間。',
-          category: 'transport'
+          time: '中午',
+          location: '十和田神社',
+          notes: '車程約 40min / 13:30 離開',
+          category: 'spot',
+          mapQuery: '十和田神社 休屋'
         },
         {
           id: 'stop-6-5',
-          time: '傍晚',
-          location: '盛岡還車',
-          notes: '加滿油後還車，還車門市依租車訂單確認。之後在盛岡市區步行或搭公車移動。',
-          category: 'transport'
+          time: '14:30',
+          location: '休息站 Hanawa Service Area（Southbound）',
+          notes: '車程約 1hr / 14:30 抵達 / 15:00 出發',
+          category: 'transport',
+          mapQuery: '花輪SA 上り 東北自動車道'
         },
         {
           id: 'stop-6-6',
-          time: '還車後',
+          time: '16:30',
+          location: '加油站 ENEOS Dr. Drive Serufunashinokiten',
+          notes: '車程約 1.5hr',
+          category: 'transport'
+        },
+        {
+          id: 'stop-6-7',
+          time: '17:00',
+          location: '盛岡還車',
+          notes: '',
+          category: 'transport',
+          mapQuery: 'タイムズカー 盛岡駅'
+        },
+        {
+          id: 'stop-6-8',
+          time: '傍晚',
           location: '入住：里士滿酒店盛岡',
-          notes: '連住 2 晚（1/7—1/9）。',
-          category: 'hotel'
+          notes: '還車地點到飯店步行 2 分鐘',
+          category: 'hotel',
+          mapQuery: 'リッチモンドホテル盛岡駅前'
+        },
+        {
+          id: 'stop-6-9',
+          time: '晚上',
+          location: '永旺夢樂城盛岡南',
+          notes: '購物 / 覓食；不在車站旁，需另外搭車，也可改在車站附近吃。',
+          category: 'shopping',
+          mapQuery: 'イオンモール盛岡南'
         }
       ]
     },
@@ -356,31 +510,51 @@ export const initialTripData: TripPlan = {
       stops: [
         {
           id: 'stop-7-1',
-          time: '上午',
-          location: '盛岡城跡公園',
-          notes: '在城跡與美麗石垣積雪間靜心散步。',
-          category: 'spot'
+          time: '09:00',
+          location: '詩季（早餐）',
+          notes: '',
+          category: 'food',
+          mapQuery: 'カプチーノ詩季 盛岡'
         },
         {
           id: 'stop-7-2',
-          time: '中午',
-          location: '盛岡三大麵',
-          notes: '依喜好選擇東家碗子蕎麥麵、盛岡冷麵（ぴょんぴょん舎）或白龍炸醬麵。',
-          category: 'food'
+          time: '上午',
+          location: '盛岡城跡公園',
+          notes: '在城跡與美麗石垣積雪間靜心散步。',
+          category: 'spot',
+          mapQuery: '盛岡城跡公園'
         },
         {
           id: 'stop-7-3',
-          time: '下午',
-          location: '岩手銀行紅磚館',
-          notes: '辰野金吾設計之歷史洋風建築，欣賞文藝復興式外觀與周邊街區。',
-          category: 'spot'
+          time: '中午',
+          location: '中餐（盛岡三大麵）',
+          notes: '白龍 本店（09:00–20:45）/ 東家 本店（11:00–15:00；17:00–19:00）/ Yamaya（11:00–19:30）',
+          category: 'food',
+          mapQuery: '白龍 本店 盛岡'
         },
         {
           id: 'stop-7-4',
-          time: '傍晚',
-          location: '自由活動',
-          notes: '探訪咖啡店（如喫茶店克己）、採買南部鐵器或回飯店休息。',
-          category: 'experience'
+          time: '下午',
+          location: '岩手銀行紅磚館',
+          notes: '辰野金吾設計之歷史洋風建築，欣賞文藝復興式外觀與周邊街區。',
+          category: 'spot',
+          mapQuery: '岩手銀行赤レンガ館'
+        },
+        {
+          id: 'stop-7-5',
+          time: '下午',
+          location: '盛岡八幡宮 or 自由活動',
+          notes: '',
+          category: 'spot',
+          mapQuery: '盛岡八幡宮'
+        },
+        {
+          id: 'stop-7-6',
+          time: '晚上',
+          location: '晚餐',
+          notes: '',
+          category: 'food',
+          mapQuery: '盛岡駅 居酒屋'
         }
       ]
     },
@@ -389,30 +563,41 @@ export const initialTripData: TripPlan = {
       date: '1/9',
       week: 'SAT',
       title: '整理旅程，返回台灣',
-      desc: '最後一天退房後，搭 12:30 機場巴士前往花卷機場。',
+      desc: '退房後在盛岡站周邊走走，搭 15:05 機場巴士前往花卷機場。',
       stamp: '青森冬旅 · DAY 8',
       mapRegions: ['mori', 'hana'],
       stops: [
         {
           id: 'stop-8-1',
-          time: '上午',
-          location: '退房：里士滿酒店盛岡',
-          notes: '確認行李、帳單與遺留物品，於大廳集合。',
-          category: 'hotel'
+          time: '09:00',
+          location: '早餐',
+          notes: '',
+          category: 'food',
+          mapQuery: '盛岡駅 モーニング'
         },
         {
           id: 'stop-8-2',
-          time: '12:30',
-          location: '機場巴士：盛岡 → 花卷機場',
-          notes: '12:30 發車，13:08 抵達花卷空港。請提早到站排隊、確認上車處。',
-          category: 'transport'
+          time: '11:00',
+          location: '退房：里士滿酒店盛岡',
+          notes: '',
+          category: 'hotel',
+          mapQuery: 'リッチモンドホテル盛岡駅前'
         },
         {
           id: 'stop-8-3',
+          time: '15:05',
+          location: '機場巴士：盛岡站前 8 號 → 花卷機場',
+          notes: '15:05 發車，15:50 抵達機場（週三、週六接駁台北航班）。\n較早班次：12:30 發車，13:15 抵達。搭車前買存糧。',
+          category: 'transport',
+          mapQuery: '盛岡駅前 バス乗り場 8番'
+        },
+        {
+          id: 'stop-8-4',
           time: '17:50',
           location: '預計航班起飛',
-          notes: '抵達台灣時間預計 21:10；航班資訊以訂位紀錄為準。',
-          category: 'transport'
+          notes: '抵達台灣時間預計 21:10\n前一天確認包車資訊',
+          category: 'transport',
+          mapQuery: 'いわて花巻空港'
         }
       ]
     }
