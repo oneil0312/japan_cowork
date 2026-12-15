@@ -13,6 +13,7 @@ import {
 import { Accommodation, ChecklistItem, DayPlan, MapNode } from '../types';
 
 import { WeatherWidget } from './WeatherWidget';
+import { changedFields } from '../sync/tripDoc';
 
 interface SideColumnProps {
   currentDay: DayPlan;
@@ -117,10 +118,13 @@ export const SideColumn: React.FC<SideColumnProps> = ({
         s.id === editingStay.id
           ? {
               ...s,
-              name: stayName.trim(),
-              dates: stayDates.trim(),
-              notes: stayNotes.trim(),
-              symbol: staySymbol.trim() || '宿'
+              ...changedFields(editingStay, {
+                ...editingStay,
+                name: stayName.trim(),
+                dates: stayDates.trim(),
+                notes: stayNotes.trim(),
+                symbol: staySymbol.trim() || '宿'
+              })
             }
           : s
       );
@@ -277,7 +281,7 @@ export const SideColumn: React.FC<SideColumnProps> = ({
             <Hotel className="w-4 h-4 text-[#6c91a3]" />
             住宿資訊 <small className="text-[11px] font-sans-tc text-[#777a74] font-normal tracking-widest ml-1">STAY</small>
           </h3>
-          <button
+          <button data-edit
             onClick={handleOpenAddStay}
             className="text-xs font-serif-tc text-[#bc553b] hover:text-[#a64730] flex items-center gap-1"
           >
@@ -312,7 +316,7 @@ export const SideColumn: React.FC<SideColumnProps> = ({
                 </div>
 
                 {/* Quick Actions */}
-                <div className="absolute right-0 top-2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                <div data-edit className="absolute right-0 top-2 opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 transition-opacity flex items-center gap-1">
                   <button
                     onClick={() => handleOpenEditStay(stay)}
                     className="p-1 text-[#777a74] hover:text-[#bc553b] bg-white border border-[#d9d3c8]"
@@ -377,9 +381,9 @@ export const SideColumn: React.FC<SideColumnProps> = ({
                 </span>
               </label>
 
-              <button
+              <button data-edit
                 onClick={() => handleDeleteChecklistItem(item.id)}
-                className="opacity-0 group-hover:opacity-100 p-0.5 text-[#9aa099] hover:text-[#bc553b] transition-opacity"
+                className="opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 p-0.5 text-[#9aa099] hover:text-[#bc553b] transition-opacity"
                 title="刪除清單項目"
               >
                 <Trash2 className="w-3 h-3" />
@@ -389,7 +393,7 @@ export const SideColumn: React.FC<SideColumnProps> = ({
         </div>
 
         {/* Add custom checklist item */}
-        <form onSubmit={handleAddChecklistItem} className="mt-3 pt-3 border-t border-[#e8e3d8] flex gap-2">
+        <form data-edit onSubmit={handleAddChecklistItem} className="mt-3 pt-3 border-t border-[#e8e3d8] flex gap-2">
           <input
             type="text"
             value={newChecklistText}
@@ -413,7 +417,7 @@ export const SideColumn: React.FC<SideColumnProps> = ({
             <AlertTriangle className="w-4 h-4" />
             <span>冬季旅行與即時管制提醒</span>
           </div>
-          <button
+          <button data-edit
             onClick={() => {
               if (isEditingNote) {
                 onUpdateWinterNote(tempNote);

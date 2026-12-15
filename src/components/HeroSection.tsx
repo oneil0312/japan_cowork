@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Plane, Edit2, Clock, Calendar, CheckSquare, Star, X, Cloud, Plus, Trash2 } from 'lucide-react';
-import { User } from 'firebase/auth';
 import { TripPlan, FlightInfo } from '../types';
+import { SharedTrip } from '../sync/useSharedTrip';
+import { changedFields } from '../sync/tripDoc';
+import { syncLabel } from './SyncModal';
 
 interface HeroSectionProps {
   trip: TripPlan;
-  currentUser?: User | null;
+  shared: SharedTrip;
   onEditTrip: () => void;
   onUpdateFlights: (flights: FlightInfo[]) => void;
   onOpenCloud?: () => void;
@@ -13,7 +15,7 @@ interface HeroSectionProps {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   trip,
-  currentUser,
+  shared,
   onEditTrip,
   onUpdateFlights,
   onOpenCloud
@@ -102,10 +104,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         f.id === editingFlight.id
           ? {
               ...f,
-              label: flightLabel.trim() || '交通安排',
-              route: flightRoute.trim(),
-              flightNumber: flightNumber.trim(),
-              notes: flightNotes.trim()
+              ...changedFields(editingFlight, {
+                ...editingFlight,
+                label: flightLabel.trim() || '交通安排',
+                route: flightRoute.trim(),
+                flightNumber: flightNumber.trim(),
+                notes: flightNotes.trim()
+              })
             }
           : f
       );
@@ -231,14 +236,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 onClick={onOpenCloud}
                 type="button"
                 className="inline-flex items-center gap-1 text-xs font-serif-tc text-[#6c91a3] hover:text-[#242824] border border-[#6c91a3]/60 hover:border-[#6c91a3] bg-white/80 px-2.5 py-1 transition-colors"
-                title="儲存至 Firestore 雲端或切換行程"
+                title="同步狀態與修改紀錄"
               >
                 <Cloud className="w-3.5 h-3.5 text-[#6c91a3]" />
-                <span>{currentUser ? '雲端已就緒' : '雲端儲存'}</span>
+                <span>{syncLabel(shared)}</span>
               </button>
             )}
 
-            <button
+            <button data-edit
               onClick={onEditTrip}
               type="button"
               className="inline-flex items-center gap-1 text-xs font-serif-tc text-[#777a74] hover:text-[#bc553b] border border-[#d9d3c8] hover:border-[#bc553b] bg-white/80 px-2.5 py-1 transition-colors"
@@ -265,7 +270,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <Plane className="w-3.5 h-3.5 text-[#6c91a3]" />
             航班與主要交通
           </span>
-          <button
+          <button data-edit
             onClick={handleOpenAddFlight}
             type="button"
             className="inline-flex items-center gap-1 text-[11px] font-serif-tc text-[#bc553b] hover:text-[#a64730] border border-dashed border-[#d9d3c8] hover:border-[#bc553b] px-2.5 py-1 bg-[#fffdf8] transition-colors"
@@ -289,7 +294,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     <Plane className="w-3.5 h-3.5 text-[#6c91a3]" />
                     {f.label}
                   </small>
-                  <button
+                  <button data-edit
                     onClick={() => handleOpenEditFlight(f)}
                     className="opacity-70 group-hover:opacity-100 hover:opacity-100 text-[11px] font-serif-tc text-[#bc553b] hover:underline flex items-center gap-1 transition-opacity cursor-pointer"
                   >

@@ -7,6 +7,7 @@ interface BackupModalProps {
   isOpen: boolean;
   onClose: () => void;
   trip: TripPlan;
+  canEdit: boolean;
   onImportTrip: (imported: TripPlan) => void;
   onResetToDefault: () => void;
 }
@@ -15,6 +16,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
   isOpen,
   onClose,
   trip,
+  canEdit,
   onImportTrip,
   onResetToDefault
 }) => {
@@ -54,6 +56,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
         }
         const normalized = normalizeTrip(parsed);
         if (!normalized) throw new Error('匯入的檔案內容無法辨識。');
+        if (!confirm(`匯入後，所有人看到的共用行程都會換成「${normalized.title}」。確定要匯入嗎？`)) return;
         onImportTrip(normalized);
         setImportStatus(`成功匯入「${normalized.title}」，共 ${normalized.days.length} 天日程！`);
       } catch (err: any) {
@@ -111,7 +114,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
               匯出行程檔案（JSON）
             </h4>
             <p className="text-[#777a74] mb-3 leading-relaxed">
-              將目前的全部行程、備註、航班、住宿與準備清單打包下載至本地，方便備份或分享給同行旅伴。
+              將目前的全部行程、備註、航班、住宿與準備清單下載備份。檔案包含你填的護照與保險資料，請勿公開分享。
             </p>
             <button
               onClick={handleExport}
@@ -124,13 +127,13 @@ export const BackupModal: React.FC<BackupModalProps> = ({
           </div>
 
           {/* 2. Import JSON */}
-          <div className="p-4 bg-[#f5f1e8] border border-[#d9d3c8]">
+          <div hidden={!canEdit} className="p-4 bg-[#f5f1e8] border border-[#d9d3c8]">
             <h4 className="font-serif-tc font-semibold text-sm text-[#242824] mb-1 flex items-center gap-1.5">
               <Upload className="w-4 h-4 text-[#3c5a4f]" />
               匯入行程檔案
             </h4>
             <p className="text-[#777a74] mb-3 leading-relaxed">
-              載入先前備份的行程 JSON 檔案以還原資料。
+              載入先前備份的行程 JSON 檔案。會更新所有人看到的共用行程，匯入後可在「同步與修改紀錄」復原。
             </p>
             <input
               ref={fileInputRef}
@@ -150,17 +153,17 @@ export const BackupModal: React.FC<BackupModalProps> = ({
           </div>
 
           {/* 3. Reset to Default */}
-          <div className="p-4 bg-[#fffdf8] border border-[#e8e3d8]">
+          <div hidden={!canEdit} className="p-4 bg-[#fffdf8] border border-[#e8e3d8]">
             <h4 className="font-serif-tc font-semibold text-sm text-[#bc553b] mb-1 flex items-center gap-1.5">
               <RotateCcw className="w-4 h-4" />
               重設回「日本青森行」範本
             </h4>
             <p className="text-[#777a74] mb-3 leading-relaxed">
-              清除目前的自訂編輯內容，恢復為最初完整的 8 天青森冬日行程與住宿景點。
+              把每日行程、航班與住宿換回網站內建的版本，所有人都會看到。準備清單、提醒與個人資料會保留。
             </p>
             <button
               onClick={() => {
-                if (confirm('確定要重設回青森旅行初始規劃嗎？現有自訂內容將會被覆蓋。')) {
+                if (confirm('確定要換回內建行程嗎？所有人看到的行程都會跟著改變。')) {
                   onResetToDefault();
                   onClose();
                 }

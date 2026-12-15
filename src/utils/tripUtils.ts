@@ -22,8 +22,6 @@ export function normalizeTrip(raw: unknown): TripPlan | null {
     flights: Array.isArray(t.flights) ? t.flights : [],
     stays: Array.isArray(t.stays) ? t.stays : [],
     checklist: Array.isArray(t.checklist) ? t.checklist : [],
-    memberEmails: Array.isArray(t.memberEmails) ? t.memberEmails : [],
-    members: Array.isArray(t.members) ? t.members : [],
     mapNodes: t.mapNodes && typeof t.mapNodes === 'object' ? t.mapNodes : {},
     winterNote: typeof t.winterNote === 'string' ? t.winterNote : '',
     emergencyInfo: t.emergencyInfo && typeof t.emergencyInfo === 'object' ? t.emergencyInfo : {},

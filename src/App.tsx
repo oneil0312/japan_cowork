@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from './firebase';
-import { syncUserProfile } from './services/tripService';
 import { initialTripData } from './initialData';
-import { normalizeTrip, getNextDayInfo } from './utils/tripUtils';
+import { getNextDayInfo } from './utils/tripUtils';
+import { useSharedTrip } from './sync/useSharedTrip';
+import { changedFields } from './sync/tripDoc';
 import { Trash2 } from 'lucide-react';
 import { TripPlan, ItineraryItem, DayPlan, FlightInfo, Accommodation, ChecklistItem, EmergencyInfo } from './types';
 import { NavigationRail } from './components/NavigationRail';
@@ -16,38 +15,21 @@ import { DayEditModal } from './components/DayEditModal';
 import { TripSettingsModal } from './components/TripSettingsModal';
 import { BackupModal } from './components/BackupModal';
 import { PrintView } from './components/PrintView';
-import { CloudTripsModal } from './components/CloudTripsModal';
+import { SyncModal } from './components/SyncModal';
 import { EmergencyModal } from './components/EmergencyModal';
 
-const STORAGE_KEY = 'aomori-travel-planner-v2';
-
 export default function App() {
-  // Load trip from localStorage or fallback to initial data
-  const [trip, setTrip] = useState<TripPlan>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const normalized = normalizeTrip(JSON.parse(saved));
-        if (normalized) return normalized;
-      }
-    } catch (e) {
-      console.warn('Failed to read stored itinerary data:', e);
-    }
-    return initialTripData;
-  });
-
   // Current active day index
   const [activeDayIndex, setActiveDayIndex] = useState(0);
-
-  // Authentication state
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   // Modals state
   const [isStopModalOpen, setIsStopModalOpen] = useState(false);
   const [editingStop, setEditingStop] = useState<ItineraryItem | null>(null);
   const [isDayModalOpen, setIsDayModalOpen] = useState(false);
   const [editingDayIndex, setEditingDayIndex] = useState(0);
-  const [isTripSettingsOpen, setIsTripSettingsOpen] = useState(false);
+  // 開啟表單當下的內容：同步更新不會重置表單，存檔時也只寫入真正改過的欄位
+  const [editingDay, setEditingDay] = useState<DayPlan | null>(null);
+  const [settingsTrip, setSettingsTrip] = useState<TripPlan | null>(null);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [isPrintViewOpen, setIsPrintViewOpen] = useState(false);
   const [isCloudModalOpen, setIsCloudModalOpen] = useState(false);
@@ -61,33 +43,6 @@ export default function App() {
     message: string;
     undoAction?: () => void;
   } | null>(null);
-
-  // Listen to Firebase Auth state
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      if (user) {
-        syncUserProfile(user).catch(console.error);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
-
-  // Auto-save to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(trip));
-    } catch (e) {
-      console.warn('Failed to save itinerary to localStorage:', e);
-    }
-  }, [trip]);
-
-  // Ensure activeDayIndex remains valid
-  useEffect(() => {
-    if (activeDayIndex >= trip.days.length) {
-      setActiveDayIndex(Math.max(0, trip.days.length - 1));
-    }
-  }, [trip.days.length, activeDayIndex]);
 
   // Show auto-dismissing toast (新的 toast 會取消前一個的計時器)
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -106,66 +61,79 @@ export default function App() {
     };
   }, []);
 
+  const shared = useSharedTrip(showToast);
+  const { trip, setTrip, canEdit, setPrivateInfo } = shared;
+
+  // Ensure activeDayIndex remains valid
+  useEffect(() => {
+    if (activeDayIndex >= trip.days.length) {
+      setActiveDayIndex(Math.max(0, trip.days.length - 1));
+    }
+  }, [trip.days.length, activeDayIndex]);
+
+  /** 唯讀時提示登入，不執行修改 */
+  const requireEdit = () => {
+    if (!canEdit) setIsCloudModalOpen(true);
+    return canEdit;
+  };
+
   const currentDay = trip.days[activeDayIndex] || trip.days[0];
 
   // ================= STOPS MANAGEMENT =================
   const handleOpenAddStop = () => {
+    if (!requireEdit()) return;
     setEditingStop(null);
     setIsStopModalOpen(true);
   };
 
   const handleOpenEditStop = (item: ItineraryItem) => {
+    if (!requireEdit()) return;
     setEditingStop(item);
     setIsStopModalOpen(true);
   };
 
   const handleSaveStop = (savedItem: ItineraryItem, targetDayId: string) => {
+    if (!canEdit) return;
+    const opened = editingStop;
+    const currentStop = trip.days.flatMap((d) => d.stops).find((s) => s.id === savedItem.id);
+    if (opened && !currentStop) {
+      showToast(`「${opened.location}」剛被其他人刪除，這次修改沒有儲存`);
+      return;
+    }
+    if (!trip.days.some((d) => d.id === targetDayId)) {
+      showToast('所選的那天剛被其他人刪除，請重新選擇');
+      return;
+    }
+    const sourceDayId = currentDay?.id;
     setTrip((prev) => {
-      const isExisting = prev.days.some((d) => d.stops.some((s) => s.id === savedItem.id));
-
-      if (isExisting) {
-        // Remove from old day first, then add to target day (handles moving between days)
-        const updatedDays = prev.days.map((d) => {
-          if (d.id === targetDayId) {
-            const hasIt = d.stops.some((s) => s.id === savedItem.id);
-            if (hasIt) {
-              return {
-                ...d,
-                stops: d.stops.map((s) => (s.id === savedItem.id ? savedItem : s))
-              };
-            } else {
-              return {
-                ...d,
-                stops: [...d.stops, savedItem]
-              };
-            }
-          } else {
-            return {
-              ...d,
-              stops: d.stops.filter((s) => s.id !== savedItem.id)
-            };
-          }
-        });
-        return { ...prev, days: updatedDays };
-      } else {
-        // Brand new stop: add to targetDay
-        const updatedDays = prev.days.map((d) => {
-          if (d.id === targetDayId) {
-            return {
-              ...d,
-              stops: [...d.stops, savedItem]
-            };
-          }
-          return d;
-        });
-        return { ...prev, days: updatedDays };
+      if (!opened) {
+        return {
+          ...prev,
+          days: prev.days.map((d) => (d.id === targetDayId ? { ...d, stops: [...d.stops, savedItem] } : d))
+        };
       }
+      const edits = changedFields(opened, { ...savedItem, completed: opened.completed });
+      const existing = prev.days.flatMap((d) => d.stops).find((s) => s.id === savedItem.id);
+      if (!existing) return prev;
+      const merged = { ...existing, ...edits };
+      const moveTo = targetDayId !== sourceDayId ? targetDayId : null;
+      return {
+        ...prev,
+        days: prev.days.map((d) => {
+          if (moveTo && d.id === moveTo) {
+            return { ...d, stops: [...d.stops.filter((s) => s.id !== savedItem.id), merged] };
+          }
+          if (moveTo) return { ...d, stops: d.stops.filter((s) => s.id !== savedItem.id) };
+          return { ...d, stops: d.stops.map((s) => (s.id === savedItem.id ? merged : s)) };
+        })
+      };
     });
 
     showToast(`已儲存行程項目「${savedItem.location}」`);
   };
 
   const handleDeleteStop = (stopId: string) => {
+    if (!requireEdit()) return;
     // Find stop to support Undo
     let deletedItem: ItineraryItem | null = null;
     let originalDayId: string | null = null;
@@ -223,6 +191,7 @@ export default function App() {
 
   // Move stop to another day directly
   const handleMoveStopToDay = (stopId: string, targetDayId: string) => {
+    if (!requireEdit()) return;
     setTrip((prev) => {
       let movedStop: ItineraryItem | null = null;
       prev.days.forEach((d) => {
@@ -257,6 +226,7 @@ export default function App() {
 
   // ================= DAYS MANAGEMENT =================
   const handleAddDay = () => {
+    if (!requireEdit()) return;
     const nextDayNum = trip.days.length + 1;
     // 依上一天推算下一天（處理月底與跨年進位）
     const lastDay = trip.days[trip.days.length - 1];
@@ -285,6 +255,7 @@ export default function App() {
   };
 
   const handleRequestDeleteDay = (index: number) => {
+    if (!requireEdit()) return;
     if (trip.days.length <= 1) {
       showToast('至少需要保留一天日程');
       return;
@@ -296,12 +267,17 @@ export default function App() {
 
   const handleConfirmDeleteDay = () => {
     if (!dayToDelete) return;
-    const { index, day: removedDay } = dayToDelete;
+    const { index } = dayToDelete;
+    const removedDay = trip.days.find((d) => d.id === dayToDelete.day.id);
+    if (!removedDay || trip.days.length <= 1) {
+      setDayToDelete(null);
+      return;
+    }
     const originalIndex = index;
 
     setTrip((prev) => ({
       ...prev,
-      days: prev.days.filter((_, idx) => idx !== index)
+      days: prev.days.filter((d) => d.id !== removedDay.id)
     }));
 
     setActiveDayIndex((curr) => {
@@ -322,6 +298,7 @@ export default function App() {
   };
 
   const handleDuplicateDay = (index: number) => {
+    if (!requireEdit()) return;
     const dayToClone = trip.days[index];
     const clonedDay: DayPlan = {
       ...dayToClone,
@@ -343,6 +320,7 @@ export default function App() {
   };
 
   const handleMoveDay = (fromIndex: number, toIndex: number) => {
+    if (!requireEdit()) return;
     if (toIndex < 0 || toIndex >= trip.days.length) return;
     const newDays = [...trip.days];
     const [moved] = newDays.splice(fromIndex, 1);
@@ -352,76 +330,96 @@ export default function App() {
   };
 
   const handleOpenEditDayInfo = (index: number) => {
+    if (!requireEdit()) return;
     setEditingDayIndex(index);
+    setEditingDay(trip.days[index] || null);
     setIsDayModalOpen(true);
   };
 
   const handleSaveDayInfo = (updatedDay: DayPlan) => {
+    if (!canEdit || !editingDay) return;
+    const { stops: _stops, ...edits } = changedFields(editingDay, updatedDay);
     setTrip((prev) => ({
       ...prev,
-      days: prev.days.map((d) => (d.id === updatedDay.id ? updatedDay : d))
+      days: prev.days.map((d) => (d.id === updatedDay.id ? { ...d, ...edits } : d))
     }));
     showToast(`已儲存第 ${editingDayIndex + 1} 天概況資訊`);
   };
 
   // ================= OTHER UPDATES =================
   const handleUpdateFlights = (flights: FlightInfo[]) => {
+    if (!requireEdit()) return;
     setTrip((prev) => ({ ...prev, flights }));
     showToast('航班資訊已更新');
   };
 
   const handleUpdateStays = (stays: Accommodation[]) => {
+    if (!requireEdit()) return;
     setTrip((prev) => ({ ...prev, stays }));
     showToast('住宿資料已更新');
   };
 
   const handleUpdateChecklist = (checklist: ChecklistItem[]) => {
+    if (!requireEdit()) return;
     setTrip((prev) => ({ ...prev, checklist }));
   };
 
   const handleUpdateWinterNote = (winterNote: string) => {
+    if (!requireEdit()) return;
     setTrip((prev) => ({ ...prev, winterNote }));
     showToast('已更新冬季旅遊注意事項');
   };
 
   const handleUpdateTripSettings = (updated: Partial<TripPlan>) => {
-    setTrip((prev) => ({ ...prev, ...updated }));
+    if (!canEdit || !settingsTrip) return;
+    setTrip((prev) => ({ ...prev, ...changedFields(settingsTrip, { ...settingsTrip, ...updated }) }));
     showToast('手帳封面與旅程設定已儲存');
   };
 
   const handleUpdateWeatherCity = (weatherCityKey: string) => {
-    setTrip((prev) => ({ ...prev, weatherCityKey }));
+    setPrivateInfo((prev) => ({ ...prev, weatherCityKey }));
   };
 
   const handleSaveEmergencyInfo = (emergencyInfo: EmergencyInfo) => {
-    setTrip((prev) => ({ ...prev, emergencyInfo }));
-    showToast('緊急聯絡與保險備忘已儲存');
+    setPrivateInfo((prev) => ({ ...prev, emergencyInfo }));
+    showToast('緊急聯絡與保險備忘已存在這台裝置');
   };
 
+  // 只換回行程、航班與住宿；準備清單、提醒與個資都保留
   const handleResetToDefault = () => {
-    setTrip(initialTripData);
+    if (!requireEdit()) return;
+    const { days, flights, stays } = initialTripData;
+    setTrip((prev) => ({ ...prev, days, flights, stays }));
     setActiveDayIndex(0);
-    showToast('已還原為青森 8 日初始範本');
+    showToast('已還原為內建行程，可在「同步與修改紀錄」復原');
   };
 
   const handleImportTrip = (imported: TripPlan) => {
-    setTrip(normalizeTrip(imported) ?? initialTripData);
+    if (!requireEdit()) return;
+    setTrip(imported);
+    const info = imported.emergencyInfo;
+    if (info && Object.values(info).some(Boolean)) {
+      setPrivateInfo((prev) => ({ ...prev, emergencyInfo: info }));
+    }
     setActiveDayIndex(0);
   };
 
+  const openTripSettings = () => {
+    if (requireEdit()) setSettingsTrip(trip);
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f1e8] text-[#242824]">
+    <div className={`min-h-screen flex flex-col bg-[#f5f1e8] text-[#242824] ${canEdit ? '' : 'read-only'}`}>
       {/* Shell Layout: Left Rail + Main Content */}
       <div className="w-full max-w-[1440px] mx-auto flex flex-col lg:grid lg:grid-cols-[180px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)] min-h-screen">
         {/* Navigation Rail */}
         <NavigationRail
           trip={trip}
-          currentUser={currentUser}
+          shared={shared}
           onOpenAddStop={handleOpenAddStop}
-          onOpenTripSettings={() => setIsTripSettingsOpen(true)}
+          onOpenTripSettings={openTripSettings}
           onOpenBackupModal={() => setIsBackupOpen(true)}
           onOpenCloudModal={() => setIsCloudModalOpen(true)}
-          onResetToDefault={handleResetToDefault}
           onOpenPrintView={() => setIsPrintViewOpen(true)}
           onOpenEmergencyModal={() => setIsEmergencyModalOpen(true)}
         />
@@ -431,8 +429,8 @@ export default function App() {
           {/* Hero Section & Flights */}
           <HeroSection
             trip={trip}
-            currentUser={currentUser}
-            onEditTrip={() => setIsTripSettingsOpen(true)}
+            shared={shared}
+            onEditTrip={openTripSettings}
             onUpdateFlights={handleUpdateFlights}
             onOpenCloud={() => setIsCloudModalOpen(true)}
           />
@@ -549,7 +547,7 @@ export default function App() {
         isOpen={isDayModalOpen}
         onClose={() => setIsDayModalOpen(false)}
         onSave={handleSaveDayInfo}
-        day={trip.days[editingDayIndex] || null}
+        day={editingDay}
         dayIndex={editingDayIndex}
         availableNodes={trip.mapNodes}
         totalDays={trip.days.length}
@@ -594,18 +592,21 @@ export default function App() {
       )}
 
       {/* Trip Settings Modal */}
-      <TripSettingsModal
-        isOpen={isTripSettingsOpen}
-        onClose={() => setIsTripSettingsOpen(false)}
-        trip={trip}
-        onSave={handleUpdateTripSettings}
-      />
+      {settingsTrip && (
+        <TripSettingsModal
+          isOpen
+          onClose={() => setSettingsTrip(null)}
+          trip={settingsTrip}
+          onSave={handleUpdateTripSettings}
+        />
+      )}
 
       {/* Backup and Restore Modal */}
       <BackupModal
         isOpen={isBackupOpen}
         onClose={() => setIsBackupOpen(false)}
         trip={trip}
+        canEdit={canEdit}
         onImportTrip={handleImportTrip}
         onResetToDefault={handleResetToDefault}
       />
@@ -618,25 +619,8 @@ export default function App() {
         />
       )}
 
-      {/* Cloud Firestore Trips & Sync Modal */}
-      <CloudTripsModal
-        isOpen={isCloudModalOpen}
-        onClose={() => setIsCloudModalOpen(false)}
-        currentTrip={trip}
-        currentUser={currentUser}
-        onLoadTrip={(loadedTrip) => {
-          loadedTrip = normalizeTrip(loadedTrip) ?? loadedTrip;
-          setTrip(loadedTrip);
-          setActiveDayIndex(0);
-          showToast(`已載入雲端行程「${loadedTrip.title}」！`);
-        }}
-        onTripSaved={() => {
-          showToast(`行程「${trip.title}」已成功儲存至 Firestore！僅本行程成員可讀寫。`);
-        }}
-        onUpdateTripMembers={(memberEmails) => {
-          setTrip((prev) => ({ ...prev, memberEmails }));
-        }}
-      />
+      {/* 同步狀態、修改紀錄、與 Claude 交換行程 */}
+      {isCloudModalOpen && <SyncModal shared={shared} onClose={() => setIsCloudModalOpen(false)} />}
 
       {/* Emergency Assistance & Japanese Phrases Modal */}
       <EmergencyModal

@@ -44,7 +44,7 @@ export const DayTabs: React.FC<DayTabsProps> = ({
                 id={`tab-${idx}`}
                 aria-selected={isActive}
                 onClick={() => onSelectDay(idx)}
-                className={`relative px-4 py-2 min-w-[68px] sm:min-w-[76px] text-center transition-all cursor-pointer ${
+                className={`relative isolate px-4 py-2 min-w-[68px] sm:min-w-[76px] text-center transition-all cursor-pointer ${
                   isActive ? 'text-white' : 'text-[#242824] hover:text-[#bc553b]'
                 }`}
               >
@@ -87,6 +87,7 @@ export const DayTabs: React.FC<DayTabsProps> = ({
 
               {/* Day options trigger (visible and accessible) */}
               <button
+                data-edit
                 onClick={(e) => {
                   e.stopPropagation();
                   setMenuOpenIndex(menuOpenIndex === idx ? null : idx);
@@ -173,7 +174,7 @@ export const DayTabs: React.FC<DayTabsProps> = ({
         })}
 
         {/* Add Day Button */}
-        <button
+        <button data-edit
           onClick={onAddDay}
           type="button"
           className="shrink-0 px-3 py-2 text-xs font-serif-tc text-[#777a74] hover:text-[#bc553b] hover:bg-[#fffdf8] border border-dashed border-[#d9d3c8] hover:border-[#bc553b] flex items-center gap-1 transition-colors h-[58px]"

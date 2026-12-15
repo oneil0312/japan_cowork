@@ -74,3 +74,8 @@ body::before {
 ::-webkit-scrollbar-thumb:hover {
   background: #b5ada0;
 }
+
+/* 未登入或沒有權限時，隱藏所有編輯控制項（真正的權限由 Firestore 規則把關） */
+.read-only [data-edit] {
+  display: none !important;
+}

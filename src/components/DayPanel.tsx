@@ -140,7 +140,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
               {day.title}
             </h3>
             <div className="flex items-center gap-2 shrink-0">
-              <button
+              <button data-edit
                 onClick={onEditDay}
                 type="button"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-serif-tc text-[#777a74] hover:text-[#bc553b] border border-[#d9d3c8] hover:border-[#bc553b] bg-[#fffdf8] transition-colors"
@@ -151,7 +151,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
               </button>
 
               {totalDays > 1 && onDeleteDay && (
-                <button
+                <button data-edit
                   onClick={() => onDeleteDay(dayIndex)}
                   type="button"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-serif-tc text-[#777a74] hover:text-[#bc553b] hover:bg-[#fbf0f0] border border-[#d9d3c8] hover:border-[#bc553b] bg-[#fffdf8] transition-colors"
@@ -184,7 +184,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
               )}
             </div>
 
-            <button
+            <button data-edit
               onClick={onAddStop}
               type="button"
               className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-serif-tc text-white bg-[#bc553b] hover:bg-[#a64730] transition-colors shadow-xs"
@@ -263,7 +263,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
 
       {/* Drag & Drop Hint */}
       {day.stops.length > 1 && !isFiltering && (
-        <div className="flex items-center justify-between text-[11px] text-[#777a74] mb-4 px-1">
+        <div data-edit className="flex items-center justify-between text-[11px] text-[#777a74] mb-4 px-1">
           <span className="flex items-center gap-1">
             <GripVertical className="w-3.5 h-3.5 text-[#6c91a3]" />
             提示：可拖曳項目左側圖示進行上下排序，或使用右側箭頭微調
@@ -282,7 +282,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
           <p className="font-sans-tc text-xs text-[#777a74] mt-1 max-w-sm mx-auto">
             點擊下方按鈕開始新增時間、景點或餐廳，為這天添上第一筆精彩記錄。
           </p>
-          <button
+          <button data-edit
             onClick={onAddStop}
             type="button"
             className="mt-4 inline-flex items-center gap-1.5 px-5 py-2 text-xs font-serif-tc text-white bg-[#bc553b] hover:bg-[#a64730] transition-colors shadow-xs"
@@ -350,6 +350,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
                     {/* Drag Handle */}
                     {!isFiltering && (
                       <div
+                        data-edit
                         className="cursor-grab active:cursor-grabbing text-[#9aa099] hover:text-[#242824] pt-0.5 select-none touch-none shrink-0"
                         title="拖曳上下排序"
                       >
@@ -411,7 +412,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
 
                       {/* Notes / Remarks */}
                       {stop.notes && (
-                        <p className="font-sans-tc text-xs sm:text-sm text-[#5b5f59] mt-2 leading-relaxed">
+                        <p className="font-sans-tc text-xs sm:text-sm text-[#5b5f59] mt-2 leading-relaxed whitespace-pre-line">
                           {stop.notes}
                         </p>
                       )}
@@ -421,7 +422,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
                   {/* Right Column: Actions (Edit, Move Up/Down, Move Day, Delete, Check) */}
                   <div className="flex items-center gap-1 sm:self-start border-t sm:border-t-0 pt-2 sm:pt-0 border-[#e8e3d8] justify-end shrink-0">
                     {/* Toggle Completed */}
-                    <button
+                    <button data-edit
                       onClick={() => onToggleComplete(stop.id)}
                       type="button"
                       className={`p-1.5 border transition-colors ${
@@ -436,7 +437,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
 
                     {/* Move Up */}
                     {!isFiltering && (
-                      <button
+                      <button data-edit
                         onClick={() => handleMoveUp(originalIndex)}
                         disabled={originalIndex === 0}
                         type="button"
@@ -449,7 +450,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
 
                     {/* Move Down */}
                     {!isFiltering && (
-                      <button
+                      <button data-edit
                         onClick={() => handleMoveDown(originalIndex)}
                         disabled={originalIndex === day.stops.length - 1}
                         type="button"
@@ -461,7 +462,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
                     )}
 
                     {/* Move to another Day */}
-                    <div className="relative">
+                    <div data-edit className="relative">
                       <button
                         onClick={() =>
                           setMovingStopId(movingStopId === stop.id ? null : stop.id)
@@ -503,7 +504,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
                     </div>
 
                     {/* Edit Stop */}
-                    <button
+                    <button data-edit
                       onClick={() => onEditStop(stop)}
                       type="button"
                       className="p-1.5 text-[#777a74] hover:text-[#bc553b] border border-[#d9d3c8] bg-white transition-colors"
@@ -513,7 +514,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
                     </button>
 
                     {/* Delete Stop */}
-                    <button
+                    <button data-edit
                       onClick={() => onDeleteStop(stop.id)}
                       type="button"
                       className="p-1.5 text-[#777a74] hover:text-[#bc553b] border border-[#d9d3c8] bg-white transition-colors"
@@ -532,7 +533,7 @@ export const DayPanel: React.FC<DayPanelProps> = ({
       {/* Add Stop Button at Bottom */}
       {day.stops.length > 0 && (
         <div className="mt-6 pt-4 border-t border-[#d9d3c8] flex justify-center">
-          <button
+          <button data-edit
             onClick={onAddStop}
             type="button"
             className="inline-flex items-center gap-2 px-5 py-2 text-xs font-serif-tc text-[#242824] hover:text-[#bc553b] border border-[#d9d3c8] hover:border-[#bc553b] bg-[#fffdf8] transition-colors"

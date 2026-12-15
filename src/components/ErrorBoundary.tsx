@@ -26,7 +26,10 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private handleReset = () => {
     try {
+      // 護照與保險資料只存在這台裝置，清除快取時要保留
+      const privateInfo = localStorage.getItem('aomori-private-v1');
       localStorage.clear();
+      if (privateInfo) localStorage.setItem('aomori-private-v1', privateInfo);
     } catch (e) {
       console.warn(e);
     }

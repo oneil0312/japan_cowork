@@ -401,7 +401,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#d9d3c8] pb-2">
                 <span className="text-xs font-serif-tc text-[#777a74]">
-                  此資訊會隨本手帳行程儲存於本地與雲端，方便同伴於突發事故時調閱保險與聯絡家屬。
+                  此資訊只存在這台裝置，不會同步給其他人。換手機或清除瀏覽器資料後需要重新填寫。
                 </span>
                 {!isEditingPersonal && (
                   <button

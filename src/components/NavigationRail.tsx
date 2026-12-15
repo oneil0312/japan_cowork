@@ -17,29 +17,28 @@ import {
   LogIn,
   ShieldAlert
 } from 'lucide-react';
-import { User } from 'firebase/auth';
 import { TripPlan } from '../types';
+import { SharedTrip } from '../sync/useSharedTrip';
+import { syncLabel } from './SyncModal';
 
 interface NavigationRailProps {
   trip: TripPlan;
-  currentUser: User | null;
+  shared: SharedTrip;
   onOpenAddStop: () => void;
   onOpenTripSettings: () => void;
   onOpenBackupModal: () => void;
   onOpenCloudModal: () => void;
-  onResetToDefault: () => void;
   onOpenPrintView: () => void;
   onOpenEmergencyModal?: () => void;
 }
 
 export const NavigationRail: React.FC<NavigationRailProps> = ({
   trip,
-  currentUser,
+  shared,
   onOpenAddStop,
   onOpenTripSettings,
   onOpenBackupModal,
   onOpenCloudModal,
-  onResetToDefault,
   onOpenPrintView,
   onOpenEmergencyModal
 }) => {
@@ -83,11 +82,11 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
           <button
             onClick={onOpenCloudModal}
             className="p-1.5 border border-[#d9d3c8] bg-white text-[#6c91a3] hover:text-[#bc553b] rounded-xs"
-            title="雲端行程同步"
+            title={`同步：${syncLabel(shared)}`}
           >
             <Cloud className="w-4 h-4" />
           </button>
-          <button
+          <button data-edit
             onClick={onOpenAddStop}
             className="p-1.5 bg-[#bc553b] text-white rounded-xs"
             title="新增行程"
@@ -111,7 +110,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
           <div className="mb-3 pb-3 border-b border-[#e8e3d8] flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-serif-tc">
               <Cloud className="w-4 h-4 text-[#6c91a3]" />
-              <span>{currentUser ? currentUser.displayName || currentUser.email : '尚未登入 (雲端功能已就緒)'}</span>
+              <span>{syncLabel(shared)}</span>
             </div>
             <button
               onClick={() => {
@@ -120,7 +119,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
               }}
               className="text-xs text-[#bc553b] underline font-serif-tc"
             >
-              {currentUser ? '管理雲端行程' : '登入 Firestore'}
+              {shared.user ? '查看修改紀錄' : '登入'}
             </button>
           </div>
 
@@ -172,9 +171,10 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 border border-[#6c91a3] text-[#6c91a3] bg-white font-medium"
             >
               <Cloud className="w-3.5 h-3.5" />
-              <span>雲端行程庫</span>
+              <span>同步與紀錄</span>
             </button>
             <button
+              data-edit
               onClick={() => {
                 onOpenTripSettings();
                 setMobileMenuOpen(false);
@@ -244,10 +244,10 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
             <div className="flex items-center gap-1.5 min-w-0">
               <Cloud className="w-3.5 h-3.5 text-[#6c91a3] shrink-0" />
               <span className="truncate text-[#555c59] group-hover:text-[#242824]">
-                {currentUser ? (currentUser.displayName || '我的雲端') : 'Firestore 雲端'}
+                {syncLabel(shared)}
               </span>
             </div>
-            <span className="text-[10px] text-[#bc553b] shrink-0">同步</span>
+            <span className="text-[10px] text-[#bc553b] shrink-0">{shared.user ? '紀錄' : '登入'}</span>
           </button>
         </div>
 
@@ -299,7 +299,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
 
         {/* Planner Quick Action Buttons */}
         <div className="mt-6 pt-4 border-t border-[#d9d3c8] space-y-2 text-xs font-serif-tc">
-          <button
+          <button data-edit
             onClick={onOpenAddStop}
             className="w-full py-1.5 px-2.5 text-white bg-[#bc553b] hover:bg-[#a64730] transition-colors flex items-center gap-2 shadow-xs"
           >
@@ -311,7 +311,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
             className="w-full py-1.5 px-2 text-[#6c91a3] hover:text-[#242824] hover:bg-[#fffdf8] border border-[#6c91a3]/60 transition-colors flex items-center gap-2"
           >
             <Cloud className="w-3.5 h-3.5 text-[#6c91a3]" />
-            <span>雲端行程庫</span>
+            <span>同步與紀錄</span>
           </button>
           <button
             onClick={onOpenPrintView}
@@ -327,7 +327,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
             <Download className="w-3.5 h-3.5 text-[#6c91a3]" />
             <span>檔案備份</span>
           </button>
-          <button
+          <button data-edit
             onClick={onOpenTripSettings}
             className="w-full py-1.5 px-2 text-[#777a74] hover:text-[#242824] hover:bg-[#fffdf8] border border-[#d9d3c8] transition-colors flex items-center gap-2"
           >
